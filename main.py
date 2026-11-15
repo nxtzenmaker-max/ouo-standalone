@@ -1340,19 +1340,11 @@ def visit_shortlink(short_url, worker_id=1, proxy=None, browser=None):
         def ultra_bandwidth_filter(route):
             try:
                 req = route.request
-                u = req.url.lower()
                 res_type = req.resource_type
-                
-                # Abort images, media, fonts, stylesheets, websocket, manifest
-                if res_type in ["image", "media", "font", "stylesheet", "websocket", "manifest", "other"]:
+                # Abort only heavy media/fonts to save data, while letting ad impression scripts load naturally
+                if res_type in ["media", "font"]:
                     return route.abort()
-                
-                # Strictly only allow ouo.io, ouo.press, and cloudflare challenges
-                if any(w in u for w in ['ouo.io', 'ouo.press', 'challenges.cloudflare.com']):
-                    return route.continue_()
-                    
-                # Abort all external ad networks, tracking scripts, and destination pages
-                return route.abort()
+                return route.continue_()
             except Exception:
                 pass
 
@@ -1573,7 +1565,7 @@ def run_campaign_loop(total_views=1, vercel_url=None):
 # Hardcoded 3 Fixed Links requested by user: Workers rotate exclusively across these 3 links
 HARDCODED_LINKS = os.environ.get(
     "OUO_HARDCODED_LINKS",
-    "https://ouo.io/TixC7D,https://ouo.io/q232K7,https://ouo.io/90phq1"
+    "https://ouo.io/kaXhJZi,https://ouo.io/Mvcn0K"
 ).split(",")
 HARDCODED_LINKS = [l.strip() for l in HARDCODED_LINKS if l.strip()]
 
